@@ -1,0 +1,6 @@
+# JetBrains IDE settings
+.idea/
+# working directories
+output/
+# stash directory
+save/
