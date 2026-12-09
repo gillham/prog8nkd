@@ -1,31 +1,70 @@
 {
     "c64cc65": {
-        "toolchain": "cc65" ,
-        "tool_args": ""
+        "toolchain": "cc65",
+        "tool_args": "",
+        "outputs": [
+            "{{output}}"
+        ]
     },
     "c64cl65": {
-        "toolchain": "cl65" ,
-        "tool_args": "-t c64 -o {{output}}"
+        "toolchain": "cl65",
+        "tool_args": "-t c64 -o {{output}}",
+        "outputs": [
+            "{{output}}"
+        ]
     },
     "c64tmpx": {
-        "toolchain": "tmpx" ,
-        "tool_args": "-o {{output}}"
+        "toolchain": "tmpx",
+        "tool_args": "-o {{output}}",
+        "outputs": [
+            "{{output}}"
+        ]
+    },
+    "c64p8c": {
+        "toolchain": "p8c",
+        "tool_args": "-target c64",
+        "outputs": [
+            "*.prg",
+            "*.non"
+        ]
     },
     "c64prog8": {
-        "toolchain": "prog8c" ,
-        "tool_args": "-quiet -quietasm -asmlist -plaintext -target c64"
+        "toolchain": "prog8c",
+        "tool_args": "-quiet -quietasm -asmlist -plaintext -target c64",
+        "outputs": [
+            "*.prg",
+            "*.non"
+        ]
     },
     "cx16cc65": {
-        "toolchain": "cc65" ,
-        "tool_args": ""
+        "toolchain": "cc65",
+        "tool_args": "",
+        "outputs": [
+            "{{output}}"
+        ]
     },
     "cx16cl65": {
-        "toolchain": "cl65" ,
-        "tool_args": "-t cx16 -o {{output}}"
+        "toolchain": "cl65",
+        "tool_args": "-t cx16 -o {{output}}",
+        "outputs": [
+            "{{output}}"
+        ]
+    },
+    "cx16p8c": {
+        "toolchain": "p8c",
+        "tool_args": "-target cx16",
+        "outputs": [
+            "*.prg",
+            "*.non"
+        ]
     },
     "cx16prog8": {
-        "toolchain": "prog8c" ,
+        "toolchain": "prog8c",
         "tool_args": "-quiet -quietasm -asmlist -plaintext -target cx16",
-        "xtool_args": "-asmlist -plaintext -target cx16"
+        "xtool_args": "-asmlist -plaintext -target cx16",
+        "outputs": [
+            "*.prg",
+            "*.non"
+        ]
     }
 }
