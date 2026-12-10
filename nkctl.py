@@ -145,7 +145,8 @@ class Agent:
             self._ack()
 
     def type(self, text):
-        self.keys(nkproto.to_client(text.encode("ascii"), self.charset))
+        # (RETURN is the key at a line's end, whatever a text file has there)
+        self.keys(nkproto.to_client(text.encode("ascii"), self.charset).replace(b"\n", b"\r"))
 
     def screen(self):
         """The screen's rows as text."""
