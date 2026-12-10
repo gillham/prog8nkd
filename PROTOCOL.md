@@ -119,7 +119,7 @@ not know.
 |---|---|---|
 | `K` keys | the modifier keys held with all of them (1 shift, 2 C=, 4 CTRL, added up), then up to 64 keys, as nk reads them: characters in nk's character set, and the Commodore's codes for the other keys (`$0d` RETURN, `$85` F1, `$11` cursor down ...) | `A`, when nk asks for the key after the last of these: what the keys started (a build) is done then |
 | `S` screen | none | an `S` record for each row (the row's number, then its characters as they are in screen memory: screen codes on the C64), then `A` |
-| `I` info | none | `I`: 1 if the text was changed, the last build's status (255: none), its number of errors, the file's name; then `A` |
+| `I` info | none | `I`: 1 if the text was changed, the last build's status (255: none), its number of errors, the modifier keys nk saw with its last key (as in `K`), the file's name; then `A` |
 | `Q` quit | none | none: the agent closes the connection, nk goes on |
 
 nk is one program without tasks: the agent works only while nk waits for
@@ -128,11 +128,12 @@ request waits.  A key with C= or CTRL is the plain letter (`s` for C=-S).
 The modifiers work on the C64; on the Commander X16 they are not passed on
 yet.
 
-    nkctl.py [--port 8057] [--timeout 180] [script]
+    nkctl.py [--port 8057] [--timeout 180] [script ...]
 
 runs a script of commands (`key f5 c=-s`, `type text`, `wait text`, `expect
 text`, `screen`, `info` ...; the list is at the top of `nkctl.py`), from
-the standard input when no file is named.
+the standard input when no file is named; several files run one after the
+other in the same connection.
 
 ## Trying it
 

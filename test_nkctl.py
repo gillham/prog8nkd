@@ -39,7 +39,7 @@ def fake_agent(sock, typed, held=None):
                 nkproto.send_record(sock, nkctl.SCREEN, bytes([number]) + codes[:WIDTH])
             ack()
         elif kind == nkctl.INFO:
-            nkproto.send_record(sock, nkctl.INFO, bytes([1, 0, 2]) + b"HELLO.P8")
+            nkproto.send_record(sock, nkctl.INFO, bytes([1, 0, 2, 4]) + b"HELLO.P8")
             ack()
         else:
             ack(1)
@@ -94,8 +94,14 @@ class NkctlTest(unittest.TestCase):
         with self.assertRaises(nkctl.AgentError):
             self.run_script("wait world")
 
+    def test_when(self):
+        self.run_script("type hello\nwhen hello: type 1\nwhen world: type 2")
+        self.assertEqual(bytes(self.typed), b"HELLO1")
+        with self.assertRaises(nkctl.AgentError):
+            self.run_script("when hello")
+
     def test_info(self):
-        self.assertEqual(self.agent.info(), {"name": "hello.p8", "changed": True, "status": 0, "errors": 2})
+        self.assertEqual(self.agent.info(), {"name": "hello.p8", "changed": True, "status": 0, "errors": 2, "mods": 4})
 
     def test_bad_commands(self):
         with self.assertRaises(nkctl.AgentError):

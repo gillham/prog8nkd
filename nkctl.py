@@ -7,10 +7,10 @@ the port after nkd's, and then does what it is told: types keys, sends
 its screen as text, says what it has open.  PROTOCOL.md, "The control
 agent", has the records.
 
-    nkctl.py [--port 8057] [--timeout 180] [script]
+    nkctl.py [--port 8057] [--timeout 180] [script ...]
 
-waits for nk to connect and runs the script (a file, or the standard
-input when none is named), a command a line:
+waits for nk to connect and runs the scripts (files, one after the other,
+or the standard input when none is named), a command a line:
 
     key f1 down return      keys by name (see KEYS), a number ($85, 133; of
                             two digits or more) or a character; with c=-,
@@ -22,6 +22,8 @@ input when none is named), a command a line:
     wait some text          until the screen has the text (--timeout)
     expect some text        fails unless the screen has the text now
     absent some text        fails if the screen has the text now
+    when some text: key y   the command after the colon, if the screen has
+                            the text now (a question that may come or not)
     info                    prints the file's name, whether it was changed,
                             and how the last build went
     sleep 2                 seconds
@@ -63,6 +65,12 @@ KEYS = {
 MODIFIERS = {"shift-": 1, "c=-": 2, "ctrl-": 4}
 
 
+# PETSCII's box lines as screen codes: the horizontal and the vertical
+# line, and corners, tees and the cross.
+PETSCII_LINES = {0x40: "-", 0x5D: "|"}
+PETSCII_LINES.update(dict.fromkeys((0x5B, 0x6B, 0x6D, 0x6E, 0x70, 0x71, 0x72, 0x73, 0x7D), "+"))
+
+
 class AgentError(Exception):
     """The agent went away, or a wait or an expect did not hold."""
 
@@ -74,7 +82,9 @@ def screen_text(codes, charset):
     text = []
     for code in codes:
         code &= 0x7F  # (the high bit is reverse video)
-        if code == 0:
+        if charset == nkproto.CHARSET_PETSCII and code in PETSCII_LINES:
+            char = PETSCII_LINES[code]  # box lines, where OSCII has ` { | } ~
+        elif code == 0:
             char = "@"
         elif code <= 26:
             char = chr(code + 0x60)
@@ -149,14 +159,15 @@ class Agent:
                 rows[payload[0]] = screen_text(payload[1:], self.charset)
 
     def info(self):
-        """What nk has open: name, changed, the last build's status and errors."""
+        """What nk has open: name, changed, the last build's status and
+        errors, and the modifier keys nk saw with its last key."""
         nkproto.send_record(self.sock, INFO)
         kind, payload = self._record()
-        if kind != INFO or len(payload) < 3:
+        if kind != INFO or len(payload) < 4:
             raise AgentError("no info from the agent")
         self._ack()
-        name = nkproto.to_host(payload[3:], self.charset).decode("ascii", "replace")
-        return {"name": name, "changed": bool(payload[0]), "status": payload[1], "errors": payload[2]}
+        name = nkproto.to_host(payload[4:], self.charset).decode("ascii", "replace")
+        return {"name": name, "changed": bool(payload[0]), "status": payload[1], "errors": payload[2], "mods": payload[3]}
 
     def has(self, text):
         return any(text in row for row in self.screen())
@@ -230,6 +241,12 @@ def run_line(agent, line, out=sys.stdout):
     elif command == "absent":
         if agent.has(rest):
             raise AgentError(f"the screen shows {rest!r}")
+    elif command == "when":
+        text, colon, then = rest.partition(": ")
+        if not colon:
+            raise AgentError("when: no command after a colon and a space")
+        if agent.has(text):
+            return run_line(agent, then, out)
     elif command == "info":
         print(agent.info(), file=out)
     elif command == "sleep":
@@ -262,18 +279,23 @@ def main():
     parser.add_argument("--host", default="0.0.0.0", help="the address to listen on")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="the port: nkd's and one (8057)")
     parser.add_argument("--timeout", type=float, default=180, help="seconds to wait for nk (180)")
-    parser.add_argument("script", nargs="?", help="a file of commands; the standard input without it")
+    parser.add_argument("script", nargs="*", help="files of commands; the standard input without any")
     args = parser.parse_args()
-    lines = open(args.script, encoding="ascii") if args.script else sys.stdin
-    number = 0
+    name, number = "", 0
     try:
         with accept(args.host, args.port, args.timeout) as sock:
             agent = Agent(sock, args.timeout)
-            for number, line in enumerate(lines, 1):
-                if not run_line(agent, line):
+            going = True
+            for name in args.script or ["-"]:
+                with sys.stdin if name == "-" else open(name, encoding="ascii") as lines:
+                    for number, line in enumerate(lines, 1):
+                        going = run_line(agent, line)
+                        if not going:
+                            break
+                if not going:
                     break
     except (AgentError, nkproto.ProtocolError, OSError) as error:
-        print(f"nkctl: line {number}: {error}", file=sys.stderr)
+        print(f"nkctl: {name} line {number}: {error}", file=sys.stderr)
         return 1
     return 0
 
