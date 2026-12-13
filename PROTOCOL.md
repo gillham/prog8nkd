@@ -83,13 +83,21 @@ many errors it reported, in a line that fits a 40 column screen (`built in
 
 ## The server
 
-    nkd.py [--host ADDRESS] [--port 8056] [--work DIR] [--targets FILE] [--allow-args]
+    nkd.py [--host ADDRESS] [--port 8056] [--work DIR] [--targets FILE] [--allow-args] [--version]
 
-A target of `targets.json` has the `toolchain` (a program in the PATH),
-its `tool_args` (`{{output}}` is the project's name; the main file's name
-is added at the end) and `outputs`: patterns of the files to send back,
-of those the toolchain wrote (`*.prg`, `*.non`; without it, the file
-named like the project).
+It listens on 127.0.0.1, this machine only, unless `--host` names
+another address: `--host 0.0.0.0` for all of them, which a retro
+computer on the network needs.
+
+A target of `targets.json` has the toolchain's `command` (a list: the
+program, in the PATH or with its whole path, then its arguments;
+`{{output}}` in an argument is the project's name, and the main file's
+name is added at the end), or, the older way, `toolchain` and
+`tool_args` (one string, split as a shell would); and `outputs`:
+patterns of the files to send back, of those the toolchain wrote
+(`*.prg`, `*.non`; without it, the file named like the project).  `env`
+and `path` are the toolchain's environment.  `README.md`, "Targets",
+has them all.
 
 Each build is made in a directory of its own under `--work`
 (`output/` by default), named after the client's address, its name, the
@@ -138,6 +146,7 @@ other in the same connection.
 ## Trying it
 
     python3 test_nkd.py                 # needs p8c in the PATH
+    python3 test_targets.py             # the targets file; needs no toolchain
     python3 test_nkctl.py               # nkctl with an agent of its own
-    ./nkd.py --port 8056
+    ./nkd.py --host 0.0.0.0 --port 8056
     nkc/nkc.py --target cx16p8c --charset petscii hello.p8 module.p8

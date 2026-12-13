@@ -6,13 +6,17 @@ files it built.  Protocol version 2: see PROTOCOL.md.
 
     nkd.py [--host ADDRESS] [--port 8056] [--work DIR] [--targets FILE]
 
-The toolchains of targets.json have to be in the PATH.
+It listens on this machine only (127.0.0.1) unless --host names another
+address: 0.0.0.0 for all of them, which a retro computer on the network
+needs.  The toolchains of targets.json have to be in the PATH, or named
+there with their whole path (README.md, "Targets").
 """
 
 import argparse
 import fnmatch
 import ipaddress
 import json
+import os
 import re
 import shlex
 import shutil
@@ -26,7 +30,10 @@ from pathlib import Path
 
 import nkproto
 
-HOST = "0.0.0.0"
+# nkd's own version (the protocol's is nkproto.VERSION)
+VERSION = "0.1.0"
+
+HOST = "127.0.0.1"
 PORT = 8056
 
 # Limits of one build.
@@ -35,6 +42,11 @@ MAX_FILE_SIZE = 4 * 1024 * 1024
 MAX_TOTAL_SIZE = 16 * 1024 * 1024
 IDLE_TIMEOUT = 60  # seconds without a byte from the client
 BUILD_TIMEOUT = 300  # seconds a toolchain may run
+VERSION_TIMEOUT = 15  # seconds a toolchain may take to say its version
+
+# A version in what a toolchain prints of itself: the first thing like
+# 2.19, 14.0 or 0.11.2-dev
+VERSION_TEXT = re.compile(r"\d+(?:\.\d+)+[A-Za-z0-9.\-]*")
 
 # A file, project, client or target name: no directories, no leading dot.
 NAME = re.compile(r"[A-Za-z0-9_+\-][A-Za-z0-9_+\-.]{0,63}")
@@ -44,15 +56,166 @@ NAME = re.compile(r"[A-Za-z0-9_+\-][A-Za-z0-9_+\-.]{0,63}")
 MESSAGE = re.compile(r"^(?P<file>[^:\s(]+)(?::(?P<line>\d+)(?::(?P<col>\d+))?|\((?P<line2>\d+)\)):\s*(?P<kind>[A-Za-z ]*error)\b:?\s*(?P<text>.*)$", re.IGNORECASE)
 
 
+# Names that are devices on Windows, whatever follows a dot: no file or
+# directory is made of one, on any system.
+DEVICES = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])", re.IGNORECASE)
+
+
 class Refused(Exception):
     """A request the server does not carry out; the text goes to the client."""
 
 
 def safe_name(name, what):
     """The name, if it is one this server makes a file or directory of."""
-    if not NAME.fullmatch(name) or ".." in name:
+    if not NAME.fullmatch(name) or ".." in name or name.endswith(".") or DEVICES.fullmatch(name.split(".")[0]):
         raise Refused(f"not a usable {what} name: {name[:40]!r}")
     return name
+
+
+class TargetError(Exception):
+    """A target of the targets file that cannot be used."""
+
+
+def check_targets(targets):
+    """The targets of a targets file, each one looked over: TargetError
+    says what is wrong with the first that cannot be used."""
+    if not isinstance(targets, dict):
+        raise TargetError("not an object of targets")
+    for name, target in targets.items():
+        def wrong(what):
+            return TargetError(f"target {name}: {what}")
+        if not isinstance(target, dict):
+            raise wrong("not an object")
+        command = target.get("command")
+        if command is not None:
+            if not isinstance(command, list) or not command or not all(isinstance(c, str) for c in command):
+                raise wrong('"command" has to be a list of strings, the program first')
+            if "toolchain" in target or "tool_args" in target:
+                raise wrong('"command" stands in place of "toolchain" and "tool_args"')
+        elif not isinstance(target.get("toolchain"), str) or not isinstance(target.get("tool_args", ""), str):
+            raise wrong('needs "command", a list, or "toolchain" (and "tool_args"), strings')
+        env = target.get("env", {})
+        if not isinstance(env, dict) or not all(isinstance(v, str) for v in env.values()):
+            raise wrong('"env" has to be an object of strings')
+        path = target.get("path", {})
+        if not isinstance(path, dict) or set(path) - {"pre", "post"}:
+            raise wrong('"path" has to be an object with "pre" and "post"')
+        for key, value in path.items():
+            if not isinstance(value, str) and not (isinstance(value, list) and all(isinstance(v, str) for v in value)):
+                raise wrong(f'"path": "{key}" has to be a directory or a list of them')
+        version = target.get("version")
+        if version is not None and not (isinstance(version, list) and all(isinstance(v, str) for v in version)):
+            raise wrong('"version" has to be a list of strings: the arguments that make the program say its version')
+        if not isinstance(target.get("name", ""), str):
+            raise wrong('"name" has to be a string')
+        outputs = target.get("outputs", [])
+        if not isinstance(outputs, list) or not all(isinstance(o, str) for o in outputs):
+            raise wrong('"outputs" has to be a list of strings')
+    return targets
+
+
+def target_command(target, output):
+    """The toolchain's command without the main file: the program and its
+    arguments, with the output's name where {{output}} stands."""
+    if "command" in target:
+        program, arguments = target["command"][0], target["command"][1:]
+    else:
+        # (the older way: one string, split as a shell would)
+        program, arguments = target["toolchain"], shlex.split(target.get("tool_args", ""))
+    return [program] + [a.replace("{{output}}", output) for a in arguments]
+
+
+def target_env(target, base=None):
+    """The toolchain's environment: this process's, with the target's
+    "env" (variables set or replaced) and its "path" (directories before
+    and after those of PATH).  None when the target has neither."""
+    if "env" not in target and "path" not in target:
+        return None
+    env = dict(os.environ if base is None else base)
+    env.update(target.get("env", {}))
+    path = target.get("path", {})
+    def directories(key):
+        value = path.get(key, [])
+        return [value] if isinstance(value, str) else list(value)
+    # (Windows has it as "Path" or "PATH": the one that is there)
+    name = next((key for key in env if key.upper() == "PATH"), "PATH")
+    parts = directories("pre") + [p for p in [env.get(name, "")] if p] + directories("post")
+    if path:
+        env[name] = os.pathsep.join(p for p in parts if p)
+    return env
+
+
+def target_label(target):
+    """What a target's toolchain is called in messages: its "name", or
+    the program without its directories."""
+    return target.get("name") or Path(target_command(target, "")[0]).stem
+
+
+def probe(target):
+    """Looks for a target's program, in the PATH the target gives it,
+    and asks it for its version if the target says how ("version": the
+    arguments after the program).  Returns (found, version); the version
+    is "" when there is none to tell."""
+    program = target_command(target, "")[0]
+    env = target_env(target)
+    path = next((value for key, value in (env or os.environ).items() if key.upper() == "PATH"), None)
+    if shutil.which(program, path=path) is None:
+        return False, ""
+    if "version" not in target:
+        return True, ""
+    try:
+        done = subprocess.run(
+            [program] + target["version"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, errors="replace", env=env, timeout=VERSION_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return True, ""
+    found = VERSION_TEXT.search(done.stdout)
+    return True, found[0][:16] if found else ""
+
+
+class Tools:
+    """What is known of the targets' toolchains: for each target whether
+    its program is there, and its version.  Targets with the same
+    program, environment and version arguments are looked at once."""
+
+    def __init__(self, targets):
+        self.targets = targets
+        self.known = {}  # a target's key -> (found, version)
+        self.lock = threading.Lock()
+
+    @staticmethod
+    def key(target):
+        return json.dumps([target_command(target, "")[0], target.get("version"), target.get("env"), target.get("path")], sort_keys=True)
+
+    def look(self, name):
+        """(found, version) of a target; a program that was not there is
+        looked for again, as it may have been installed since."""
+        target = self.targets[name]
+        key = self.key(target)
+        with self.lock:
+            state = self.known.get(key)
+            if state is None or not state[0]:
+                state = self.known[key] = probe(target)
+            return state
+
+    def report(self):
+        """A line for each target, for the server's own output."""
+        for name in self.targets:
+            found, version = self.look(name)
+            label = target_label(self.targets[name])
+            if found:
+                print(f"nkd: target {name}: {label}{' ' + version if version else ''}", flush=True)
+            else:
+                print(f"nkd: target {name}: {label} is not there", flush=True)
+
+
+def tools_of(server):
+    """The server's Tools (made at the first use when the server was
+    set up without)."""
+    if getattr(server, "tools", None) is None or server.tools.targets is not server.targets:
+        server.tools = Tools(server.targets)
+    return server.tools
 
 
 class Build:
@@ -160,8 +323,13 @@ class Build:
         if self.main is None:
             raise Refused("no main file was sent")
         output = self.project
-        command = [self.target["toolchain"]]
-        command += shlex.split(self.target.get("tool_args", "").replace("{{output}}", output))
+        command = target_command(self.target, output)
+        # (for the client's screen: the target's name for its toolchain,
+        # or the program without its directories)
+        tool = target_label(self.target)
+        found, version = tools_of(self.server).look(self.target_name)
+        if not found:
+            raise Refused(f"{tool} is not installed on the server")
         extra = self.string(payload)
         if extra:
             if self.server.allow_args:
@@ -170,12 +338,16 @@ class Build:
                 self.log("(the server takes no extra arguments: left out)")
         command.append(self.main)
         self.say("run " + " ".join(command))
+        if version:
+            # (a line of its own: the end's message has no room for it
+            # on a 40 column screen)
+            self.log(f"{tool} {version}")
         before = self.snapshot()
         began = time.monotonic()
         try:
             process = subprocess.Popen(
                 command, cwd=self.directory, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, text=True, errors="replace",
+                stderr=subprocess.STDOUT, text=True, errors="replace", env=target_env(self.target),
             )
         except OSError as error:
             raise Refused(f"the toolchain did not start: {error}") from None
@@ -192,6 +364,7 @@ class Build:
             killer.cancel()
             if process.poll() is None:
                 process.kill()
+            process.stdout.close()
         # for the end record's message, which is short enough for a line
         # of a 40 column screen (the client's own clock is of no use: it
         # stands still while the client reads and writes)
@@ -199,11 +372,11 @@ class Build:
         count = "no errors" if errors == 0 else "1 error" if errors == 1 else f"{errors} errors"
         if code != 0:
             self.say(f"failed ({code}), {errors} errors")
-            self.end(nkproto.STATUS_FAILED, errors, 0, f"{command[0]} failed ({code}) in {took}, {count}")
+            self.end(nkproto.STATUS_FAILED, errors, 0, f"{tool} failed ({code}) in {took}, {count}")
             return
         sent = self.send_outputs(before, output)
         self.say(f"built, {sent} files sent")
-        self.end(nkproto.STATUS_OK, errors, sent, f"built in {took} by {command[0]}, {count}")
+        self.end(nkproto.STATUS_OK, errors, sent, f"built in {took} by {tool}, {count}")
 
     def message(self, line):
         """An error record for a line that names a place; 1 if it was one."""
@@ -281,24 +454,33 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 def main():
-    here = Path(__file__).resolve().parent
+    # (a packaged nkd, made with PyInstaller, has its files beside the
+    # program, not beside this module)
+    here = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--host", default=HOST, help="the address to listen on (default: all)")
+    parser.add_argument("--host", default=HOST, help=f"the address to listen on (default: {HOST}, this machine only; 0.0.0.0 for all)")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--work", type=Path, default=Path.cwd() / "output", help="where the builds are made")
     parser.add_argument("--targets", type=Path, default=here / "targets.json")
     parser.add_argument("--allow-args", action="store_true", help="pass a client's extra arguments to the toolchain")
+    parser.add_argument("--version", action="version", version=f"nkd {VERSION}, protocol {nkproto.VERSION}")
     args = parser.parse_args()
     try:
-        targets = json.loads(args.targets.read_text())
-    except (OSError, ValueError) as error:
+        targets = check_targets(json.loads(args.targets.read_text()))
+    except (OSError, ValueError, TargetError) as error:
         sys.exit(f"nkd: {args.targets}: {error}")
     args.work.mkdir(parents=True, exist_ok=True)
-    with Server((args.host, args.port), Handler) as server:
+    try:
+        server = Server((args.host, args.port), Handler)
+    except OSError as error:
+        sys.exit(f"nkd: {args.host}:{args.port}: {error}")
+    with server:
         server.targets = targets
         server.work = args.work.resolve()
         server.allow_args = args.allow_args
-        print(f"nkd: protocol {nkproto.VERSION}, listening on {args.host}:{server.server_address[1]}", flush=True)
+        server.tools = Tools(targets)
+        print(f"nkd {VERSION}: protocol {nkproto.VERSION}, listening on {args.host}:{server.server_address[1]}", flush=True)
+        server.tools.report()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
