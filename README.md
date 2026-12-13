@@ -1,10 +1,10 @@
 # Network Kompile Daemon (nkd)
 
-nkd is the server of [Network Kompile](https://github.com/gillham/prog8nk)
-(nk): an editor on a retro computer (a C64 Ultimate, a Commander X16)
-sends a project's source files to nkd on a modern machine, nkd runs a
-compiler there, and the built program or the compiler's errors come
-back.
+nkd is the server of [SpeedStudio](https://github.com/p8ug/speedstudio)
+and its command line program nk (Network Kompile): an editor on a
+retro computer (a C64 Ultimate, a Commander X16) sends a project's
+source files to nkd on a modern machine, nkd runs a compiler there, and
+the built program or the compiler's errors come back.
 
 It is one Python program (`nkd.py`, with `nkproto.py`) that needs
 Python 3 and nothing else.  `PROTOCOL.md` is the protocol,
