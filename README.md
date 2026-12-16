@@ -81,6 +81,23 @@ The targets file says what each one runs:
 | `name` | What the toolchain is called in messages, in place of the program's name (`"prog8c"` for a `java` command). |
 | `outputs` | Patterns of the files to send back, of those the toolchain wrote.  Without it: the file named like the project. |
 
+The `targets.json` of this repository has a target for each of p8c's
+targets (`<target>p8c`: `c64p8c`, `mega65p8c`, `hostp8c`, ...; `p8c
+-target list` names them), prog8c for the C64 and the X16, cc65 and cl65,
+tmpx, 64tass (`c64tass`, `c128tass`, `cx16tass`, `mega65tass`), oscar64
+(`c64oscar`, `c128oscar`, `cx16oscar`, `mega65oscar`) and acme
+(`c64acme`).  A client may ask for any of them: an editor on a C64 can
+build for a C128, a MEGA65 or the server's own machine.  What comes back
+is what the toolchain wrote for that target (a `.prg`, a `.nes`, a
+`.tap`, a program of the server's machine), which the client then has to
+have room for.
+
+A line of the toolchain's output that names a place becomes an error for
+the client, with its file, line and column: `file:line:col: error:` (p8c,
+prog8c, 64tass), `file:line: Error:` and `file(line): Error:` (cc65),
+`file(line) : error 5:` (tmpx; acme with `--msvc`) and `file(line, col) :
+error 3005:` (oscar64).
+
 nkd reads the file when it starts and says what is wrong with it.  The
 line of a build on the client's screen names the program without its
 directories, or by its `name` (`built in 0.123 s by p8c, no errors`).

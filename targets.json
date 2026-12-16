@@ -90,5 +90,752 @@
             "*.prg",
             "*.non"
         ]
+    },
+    "amiga1200p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "amiga1200"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}"
+        ]
+    },
+    "amiga500p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "amiga500"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}"
+        ]
+    },
+    "appleiip8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "appleii"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "atarip8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "atari"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.xex"
+        ]
+    },
+    "ataristp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "atarist"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.tos"
+        ]
+    },
+    "c128p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "c128"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg",
+            "*.non"
+        ]
+    },
+    "coco2p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "coco2"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "coco2ramp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "coco2ram"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "coco3p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "coco3"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "coco3ramp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "coco3ram"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "cpmp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "cpm"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.com"
+        ]
+    },
+    "cx16osp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "cx16os"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "dosp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "dos"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.com"
+        ]
+    },
+    "dosexep8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "dosexe"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.exe"
+        ]
+    },
+    "dragon32p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "dragon32"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "dragon64p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "dragon64"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "f256p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "f256"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "gametankp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "gametank"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.gtr"
+        ]
+    },
+    "genesisp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "genesis"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.gen"
+        ]
+    },
+    "hostp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "host"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}"
+        ]
+    },
+    "llvm16p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "llvm16"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.ll"
+        ]
+    },
+    "llvm32p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "llvm32"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.ll"
+        ]
+    },
+    "llvm64p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "llvm64"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.ll"
+        ]
+    },
+    "macplusp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "macplus"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "mc64p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "mc64"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "mega65p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "mega65"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg",
+            "*.non"
+        ]
+    },
+    "nesp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "nes"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.nes"
+        ]
+    },
+    "nesmmc1p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "nesmmc1"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.nes"
+        ]
+    },
+    "pet32p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "pet32"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "plus4p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "plus4"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "prodosp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "prodos"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "qemu68kp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "qemu68k"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.elf"
+        ]
+    },
+    "rp6502p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "rp6502"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.rp6502"
+        ]
+    },
+    "sim6502p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "sim6502"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "sim6809p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "sim6809"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.hex"
+        ]
+    },
+    "snesp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "snes"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.sfc"
+        ]
+    },
+    "trs80p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "trs80"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.cmd"
+        ]
+    },
+    "trs80m4p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "trs80m4"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.cmd"
+        ]
+    },
+    "vic20p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "vic20"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "vic20plus24p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "vic20plus24"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "vic20plus3p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "vic20plus3"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "vic20plus8p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "vic20plus8"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.prg"
+        ]
+    },
+    "virtualp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "virtual"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.p8ir"
+        ]
+    },
+    "zxspectrump8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "zxspectrum"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.tap"
+        ]
+    },
+    "zxspectrum128p8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "zxspectrum128"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.tap"
+        ]
+    },
+    "c64tass": {
+        "command": [
+            "64tass",
+            "--cbm-prg",
+            "--quiet",
+            "-o",
+            "{{output}}.prg"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "c128tass": {
+        "command": [
+            "64tass",
+            "--cbm-prg",
+            "--quiet",
+            "-o",
+            "{{output}}.prg"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "cx16tass": {
+        "command": [
+            "64tass",
+            "--cbm-prg",
+            "--quiet",
+            "--m65c02",
+            "-o",
+            "{{output}}.prg"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "mega65tass": {
+        "command": [
+            "64tass",
+            "--cbm-prg",
+            "--quiet",
+            "--m45gs02",
+            "-o",
+            "{{output}}.prg"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "c64oscar": {
+        "command": [
+            "oscar64",
+            "-tm=c64",
+            "-o={{output}}.prg"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "c128oscar": {
+        "command": [
+            "oscar64",
+            "-tm=c128",
+            "-o={{output}}.prg"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "cx16oscar": {
+        "command": [
+            "oscar64",
+            "-tm=x16",
+            "-o={{output}}.prg"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "mega65oscar": {
+        "command": [
+            "oscar64",
+            "-tm=mega65",
+            "-o={{output}}.prg"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "c64acme": {
+        "command": [
+            "acme",
+            "--msvc",
+            "-f",
+            "cbm",
+            "-o",
+            "{{output}}.prg"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}.prg"
+        ]
+    },
+    "c128cl65": {
+        "command": [
+            "cl65",
+            "-t",
+            "c128",
+            "-o",
+            "{{output}}"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}"
+        ]
+    },
+    "w65c816sxbp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "w65c816sxb"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "*.bin"
+        ]
+    },
+    "c64osp8c": {
+        "command": [
+            "p8c",
+            "-target",
+            "c64os"
+        ],
+        "version": [
+            "--version"
+        ],
+        "outputs": [
+            "{{output}}",
+            "*.prg"
+        ]
     }
 }

@@ -60,6 +60,25 @@ class TargetsFile(unittest.TestCase):
         with self.assertRaises(nkd.TargetError):
             nkd.check_targets([])
 
+    def test_messages(self):
+        """The places that toolchains name in their messages."""
+        places = {
+            "hello.p8:4:9: error: undefined symbol: foo": ("hello.p8", 4, 9),
+            "e.c:1: Error: Undeclared identifier 'x'": ("e.c", 1, 0),
+            "main.s(12): Error: Unexpected trailing garbage": ("main.s", 12, 0),
+            "e.asm(2) : error 5: missing operand at col 6": ("e.asm", 2, 0),
+            "e.a(3) : Error (Zone <untitled>): No value given.": ("e.a", 3, 0),
+            "/work/dir/e2.c(1, 25) : error 3005: Unknown identifier 'x'": ("/work/dir/e2.c", 1, 25),
+        }
+        for line, (name, number, column) in places.items():
+            match = nkd.MESSAGE.match(line)
+            self.assertTrue(match, line)
+            self.assertEqual(match["file"], name)
+            self.assertEqual(int(match["line"] or match["line2"]), number)
+            self.assertEqual(int(match["col"] or match["col2"] or 0), column)
+        for line in ("1 errors and 0 warnings generated.", "cl65 failed (1)", "hello.c(5): Warning: unused"):
+            self.assertFalse(nkd.MESSAGE.match(line), line)
+
     def test_command(self):
         old = {"toolchain": "cl65", "tool_args": "-t c64 -o {{output}}"}
         self.assertEqual(nkd.target_command(old, "hello"), ["cl65", "-t", "c64", "-o", "hello"])

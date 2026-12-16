@@ -51,9 +51,18 @@ VERSION_TEXT = re.compile(r"\d+(?:\.\d+)+[A-Za-z0-9.\-]*")
 # A file, project, client or target name: no directories, no leading dot.
 NAME = re.compile(r"[A-Za-z0-9_+\-][A-Za-z0-9_+\-.]{0,63}")
 
-# A toolchain's message about a place in a source: "file:line:col: error: text"
-# (p8c, prog8c -plaintext) and "file(line): Error: text" (cc65).
-MESSAGE = re.compile(r"^(?P<file>[^:\s(]+)(?::(?P<line>\d+)(?::(?P<col>\d+))?|\((?P<line2>\d+)\)):\s*(?P<kind>[A-Za-z ]*error)\b:?\s*(?P<text>.*)$", re.IGNORECASE)
+# A toolchain's message about a place in a source:
+#   file:line:col: error: text          p8c, prog8c -plaintext, 64tass
+#   file:line: Error: text              cc65
+#   file(line): Error: text             cc65's assembler
+#   file(line) : error 5: text          tmpx, acme --msvc ("Error - File ...": not read)
+#   /dir/file(line, col) : error 3005: text     oscar64
+MESSAGE = re.compile(
+    r"^(?P<file>[^:\s(]+)"
+    r"(?::(?P<line>\d+)(?::(?P<col>\d+))?|\((?P<line2>\d+)(?:,\s*(?P<col2>\d+))?\))\s*:\s*"
+    r"(?P<kind>[A-Za-z ]*error)(?:\s+[A-Za-z]?\d+)?\b:?\s*(?P<text>.*)$",
+    re.IGNORECASE,
+)
 
 
 # Names that are devices on Windows, whatever follows a dot: no file or
@@ -384,7 +393,7 @@ class Build:
         if not match:
             return 0
         number = int(match["line"] or match["line2"])
-        column = int(match["col"] or 0)
+        column = int(match["col"] or match["col2"] or 0)
         payload = struct.pack("<HB", min(number, 65535), min(column, 255))
         payload += self.text(Path(match["file"]).name) + b"\0" + self.text(match["text"])
         nkproto.send_record(self.sock, nkproto.ERROR, payload[: nkproto.MAX_PAYLOAD])
